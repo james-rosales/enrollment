@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin - Process Walk-in</title>
+    <link rel="stylesheet" type="text/css" href="/css/style.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- MATCHED BASE THEME --- */
+        :root { 
+            --primary-color: #a81c1c; 
+            --background-color: #f4f6f9; 
+            --card-color: #ffffff; 
+            --secondary-color: #2c3e50; 
+            --text-color: #333;
+            --border-color: #e0e0e0;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--background-color); 
+            margin: 0; 
+            padding: 0; 
+            color: var(--text-color); 
+            line-height: 1.6; 
+        }
+
+        /* Navbar (Matched to Cashier Terminal) */
+        .navbar { 
+            background-color: #800000; 
+            color: white; 
+            padding: 15px 30px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+        .brand-wrapper { display: flex; align-items: center; gap: 15px; }
+        
+        .system-logo { 
+            height: 50px; 
+            width: auto; 
+            background: white; 
+            border-radius: 50%; 
+            padding: 2px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .navbar-brand h1 { margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; }
+        .navbar-brand span { font-size: 0.8rem; opacity: 0.9; color: #ffcccc; letter-spacing: 0.5px; }
+
+        /* Container */
+        .container { max-width: 600px; margin: 50px auto; padding: 0 20px; }
+        
+        /* Card & Forms */
+        .card { background-color: #fff; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden; border-top: 5px solid #27ae60; }
+        .card-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; }
+        .card-body { padding: 30px; }
+        
+        .big-input-label { display: block; font-size: 0.75rem; text-transform: uppercase; color: #777; margin-bottom: 8px; font-weight: bold; }
+        .big-input { width: 100%; padding: 15px; font-size: 2rem; font-weight: bold; color: #27ae60; border: 2px solid #27ae60; border-radius: 6px; text-align: right; box-sizing: border-box; }
+        .form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; margin-bottom: 20px; font-size: 1rem; }
+        
+        /* Buttons */
+        .btn-process { width: 100%; padding: 15px; background-color: #27ae60; color: white; border: none; border-radius: 6px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .btn-process:hover { background-color: #219150; }
+
+        .btn-back-outline { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 10px; 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 15px; 
+            background-color: transparent; 
+            color: #777; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 0.95rem; 
+            transition: all 0.2s; 
+            box-sizing: border-box; 
+        }
+        .btn-back-outline:hover { background-color: #f8f9fa; color: var(--primary-color); border-color: var(--primary-color); }
+
+        .alert { padding: 15px; border-radius: 4px; margin-bottom: 20px; border: 1px solid transparent; }
+        .alert-success { background-color: #d4edda; color: #155724; border-color: #c3e6cb; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="brand-wrapper">
+            <img src="/images/emblem.png" alt="EAC Emblem" class="system-logo">
+            <div class="navbar-brand">
+                <h1>EAC Cashier</h1>
+                <span>Assessment & Collection Module</span>
+            </div>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <a href="/admin/dashboard" style="color:white; text-decoration:none; font-size:0.9rem;">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/admin/cashier" style="color:white; text-decoration:none; font-size:0.9rem;">
+                <i class="fas fa-file-invoice-dollar"></i> Student Ledger
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div th:if="${successMessage}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i> <strong th:text="${successMessage}"></strong>
+            <div th:if="${transactionId}" style="margin-top: 10px;">
+                <p>Transaction Ref: <span th:text="${transactionId}"></span></p>
+                <a th:href="@{/print-receipt/{id}(id=${transactionId})}" target="_blank" style="background-color: #155724; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-print"></i> Print Receipt Now
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i> 
+            <strong th:text="${errorMessage}"></strong>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-cash-register" style="color: #27ae60;"></i>
+                <h3 style="color: #27ae60; margin:0;">Walk-in Payment</h3>
+            </div>
+            <div class="card-body">
+                <form action="/admin/process-walkin" method="POST">
+                    
+                    <label class="big-input-label">STUDENT NUMBER / NAME</label>
+                    <input type="text" name="searchQuery" class="form-control" placeholder="e.g. 22-2-01775 or John Doe" required>
+
+                    <div class="big-input-wrapper">
+                        <label class="big-input-label">AMOUNT RECEIVED (PHP)</label>
+                        <input type="number" name="amount" class="big-input" placeholder="0.00" step="0.01" min="1" required>
+                    </div>
+
+                    <label class="big-input-label" style="margin-top:20px;">PAYMENT METHOD</label>
+                    <select name="paymentType" class="form-control">
+                        <option value="CASH">Cash (Over the Counter)</option>
+                        <option value="CHECK">Check</option>
+                    </select>
+
+                    <button type="submit" class="btn-process">Confirm Payment <i class="fas fa-check-circle"></i></button>
+                    
+                    <a href="/admin/cashier" class="btn-back-outline">
+                        <i class="fas fa-arrow-left"></i> Back to Ledger Terminal
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

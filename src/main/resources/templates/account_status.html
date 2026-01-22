@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Portal - Assessment</title>
+    <link rel="stylesheet" type="text/css" href="/css/style.css"> 
+    <link rel="stylesheet" type="text/css" href="/css/form.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #a81c1c;
+            --secondary-color: #2c3e50;
+            --background-color: #f4f6f9;
+            --card-color: #ffffff;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--background-color); margin: 0; padding: 0; color: var(--text-color); line-height: 1.6; }
+        .navbar { background-color: var(--primary-color); color: white; padding: 15px 30px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .brand-wrapper { display: flex; align-items: center; gap: 15px; }
+        .system-logo { height: 55px; width: auto; background: white; border-radius: 50%; padding: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .navbar-brand { display: flex; flex-direction: column; }
+        .navbar-brand h1 { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .navbar-brand span { font-size: 0.8rem; opacity: 0.9; }
+        .term-badge { background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; white-space: nowrap; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background-color: var(--card-color); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; overflow: hidden; border: 1px solid var(--border-color); }
+        .card-header { background-color: #fff; border-bottom: 1px solid var(--border-color); padding: 15px 20px; display: flex; align-items: center; gap: 10px; }
+        .card-header h3 { margin: 0; color: var(--primary-color); font-size: 1.1rem; text-transform: uppercase; }
+        .card-body { padding: 20px; }
+        .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .profile-item label { display: block; font-size: 0.75rem; text-transform: uppercase; color: #777; font-weight: bold; margin-bottom: 5px; }
+        .profile-item span { font-size: 1.1rem; font-weight: 600; color: var(--secondary-color); }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .modern-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .modern-table th { background-color: #f8f9fa; color: var(--secondary-color); padding: 12px; text-align: left; border-bottom: 2px solid var(--border-color); }
+        .modern-table td { padding: 12px; border-bottom: 1px solid #eee; }
+        .financial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        @media (max-width: 768px) { .financial-grid { grid-template-columns: 1fr; } .navbar { flex-direction: column; gap: 10px; text-align: center; } .brand-wrapper { flex-direction: column; } }
+        .fee-list { list-style: none; padding: 0; margin: 0; }
+        .fee-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #eee; }
+        .fee-item.main { font-weight: bold; color: var(--text-color); background-color: #fafafa; padding: 10px; margin-top: 5px; }
+        .fee-item.sub { padding-left: 25px; font-size: 0.9rem; color: #555; }
+        .fee-item.deduction { color: #c0392b; font-weight: bold; background-color: #fff5f5; padding: 10px; }
+        .fee-item.total { border-top: 3px double var(--text-color); border-bottom: none; margin-top: 5px; padding: 15px 0; font-size: 1.3rem; font-weight: 800; color: var(--primary-color); }
+        .terms-section { font-size: 0.85rem; color: #666; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .btn-back-container { text-align: center; margin: 30px 0 50px 0; }
+        .btn-back { display: inline-block; background-color: #6c757d; color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; transition: background 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-back:hover { background-color: #5a6268; transform: translateY(-2px); }
+        .form-control-custom { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; box-sizing: border-box; }
+        .btn-pay { width: 100%; background-color: var(--primary-color); color: white; padding: 12px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background 0.3s; font-size: 1rem; }
+        .btn-pay:hover { background-color: #8a1717; }
+        
+        /* Search Bar Style */
+        .search-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; gap: 10px; margin-bottom: 25px; border-left: 5px solid var(--primary-color); }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="brand-wrapper">
+            <img th:src="@{/images/emblem.png}" alt="EAC Logo" class="system-logo">
+            <div class="navbar-brand">
+                <h1>Emilio Aguinaldo College</h1>
+                <span>Student Assessment & Registration Portal</span>
+            </div>
+        </div>
+        <div class="term-badge">
+            <i class="far fa-calendar-alt"></i> 1st Sem, A.Y. 2024-2025
+        </div>
+    </div>
+
+    <div class="container">
+        
+      
+
+        <div th:if="${errorMessage}" class="card" style="border-left: 5px solid red; color: red; padding: 15px;">
+            <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}">Error</span>
+        </div>
+
+        <div th:if="${student != null}">
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-graduate"></i>
+                    <h3>Student Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="profile-grid">
+                        <div class="profile-item">
+                            <label>Student Name</label>
+                            <span th:text="${student.lastName + ', ' + student.firstName}">SINGUIT, JAYPEE ROMERO</span>
+                        </div>
+                        <div class="profile-item">
+                            <label>Student Number</label>
+                            <span th:text="${student.studentNumber}">22-2-01775</span>
+                        </div>
+                        <div class="profile-item">
+                            <label>Program / Course</label>
+                            <span th:text="${student.program1 + ' - 1st Year'}">BSIT - Third Year</span>
+                        </div>
+                        <div class="profile-item">
+                            <label>Student Status</label>
+                            <span th:text="${student.applicantStatus == 'ENROLLED' ? 'OLD STUDENT' : 'NEW STUDENT'}" 
+                                  th:style="${student.applicantStatus == 'ENROLLED' ? 'color: green' : 'color: orange'}">OLD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-book"></i>
+                    <h3>Enrolled Subjects</h3>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject Code</th>
+                                    <th>Description</th>
+                                    <th>Schedule</th>
+                                    <th>Section</th>
+                                    <th style="text-align:center;">Units</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="subject : ${enlistedSubjects}">
+                                    <td th:text="${subject.course_code}" style="font-weight:bold;"></td>
+                                    <td th:text="${subject.course_title}"></td>
+                                    <td>TBA</td>
+                                    <td>1</td>
+                                    <td th:text="${subject.credit_units}" style="text-align:center;"></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(enlistedSubjects)}">
+                                    <td colspan="5" style="text-align:center; color:#888; padding:20px;">No subjects enlisted yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="financial-grid">
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <h3>Fee Breakdown</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="fee-list">
+                            <div class="fee-item main">
+                                <span>Tuition Fee (<span th:text="${totalUnits}">0</span> Units)</span>
+                                <span th:text="${#numbers.formatDecimal(tuitionTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                            </div>
+
+                            <div class="fee-item main">
+                                <span>Miscellaneous Fees</span>
+                                <span>7,431.00</span>
+                            </div>
+                            <div class="fee-item sub"><span>Athletics</span> <span>603.00</span></div>
+                            <div class="fee-item sub"><span>Audio Visual Fee</span> <span>871.00</span></div>
+                            <div class="fee-item sub"><span>Medical/Dental</span> <span>967.00</span></div>
+                            <div class="fee-item sub"><span>Registration Fee</span> <span>842.00</span></div>
+                            <div class="fee-item sub"><span>Energy Charge</span> <span>648.00</span></div>
+
+                            <div class="fee-item main">
+                                <span>Other Fees</span>
+                                <span>18,562.00</span>
+                            </div>
+                            <div class="fee-item sub"><span>Computer Hands On</span> <span>13,930.00</span></div>
+                            <div class="fee-item sub"><span>Developmental Fees</span> <span>4,632.00</span></div>
+
+                            <div class="fee-item main" style="background-color: #e8f5e9; margin-top: 15px;">
+                                <span>TOTAL ASSESSMENT</span>
+                                <span th:text="${#numbers.formatDecimal(totalAssessment, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                            </div>
+
+                            <div class="fee-item deduction">
+                                <span>Less: Downpayment</span>
+                                <span>- 3,000.00</span>
+                            </div>
+
+                            <div class="fee-item deduction" th:if="${totalOnlinePayments > 0}">
+                                <span>Less: Online Payments</span>
+                                <span th:text="'- ' + ${#numbers.formatDecimal(totalOnlinePayments, 1, 'COMMA', 2, 'POINT')}">- 0.00</span>
+                            </div>
+
+                            <div class="fee-item total">
+                                <span>OUTSTANDING BALANCE</span>
+                                <span th:text="'₱ ' + ${#numbers.formatDecimal(outstandingBalance, 1, 'COMMA', 2, 'POINT')}">₱ 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-calendar-check"></i>
+                        <h3>Payment Schedule</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="background-color: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 4px; text-align: center; margin-bottom: 20px; font-weight: bold;">
+                            Mode: INSTALLMENT
+                        </div>
+
+                        <div class="fee-list">
+                            <div class="fee-item">
+                                <span style="font-weight:bold;">Downpayment</span>
+                                <span style="font-weight:bold;">3,000.00</span>
+                            </div>
+                            
+                            <div class="fee-item total" style="color: #333; font-size: 1rem; border-top: 1px solid #ddd; padding: 10px 0;">
+                                <span>Total Student Share</span>
+                                <span th:text="'₱ ' + ${#numbers.formatDecimal(totalAssessment, 1, 'COMMA', 2, 'POINT')}">₱ 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="grid-column: 1 / -1; border-top: 5px solid var(--primary-color);">
+                    <div class="card-header">
+                        <i class="fas fa-credit-card"></i>
+                        <h3>Make a Payment</h3>
+                    </div>
+                    <div class="card-body">
+                        <form action="/process-payment" method="post" style="max-width: 600px; margin: 0 auto;">
+                            <input type="hidden" name="referenceNumber" th:value="${student.studentNumber}">
+
+                            <div style="margin-bottom: 15px;">
+                                <label style="display:block; font-weight:bold; color:#555; margin-bottom:5px;">Payment Method</label>
+                                <select name="paymentMethod" class="form-control-custom">
+                                    <option value="GCASH">GCash / E-Wallet</option>
+                                    <option value="BANK_TRANSFER">Bank Transfer</option>
+                                    <option value="CREDIT_CARD">Credit/Debit Card</option>
+                                </select>
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
+                                <label style="display:block; font-weight:bold; color:#555; margin-bottom:5px;">Enter Amount</label>
+                                <div style="display:flex; align-items:center; border:1px solid #ddd; border-radius:4px; overflow:hidden;">
+                                    <span style="background:#eee; padding:10px 15px; border-right:1px solid #ddd; font-weight:bold; color:#555;">₱</span>
+                                    <input type="number" step="0.01" name="amount" placeholder="0.00" required 
+                                           style="border:none; padding:10px; flex:1; outline:none; font-size:1rem;">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-pay">
+                                Pay Now <i class="fas fa-chevron-right" style="font-size:0.8rem; margin-left:5px;"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${student == null and errorMessage == null}" style="text-align: center; padding: 60px; color: #aaa;">
+            <i class="fas fa-id-badge" style="font-size: 4rem; margin-bottom: 20px;"></i>
+            <h2>Student Account Lookup</h2>
+            <p>Enter your Student ID above to view your assessment, enlisted subjects, and settle your balance.</p>
+        </div>
+
+        <div class="terms-section">
+            <h4 style="margin-top:0;">Terms of Enrollment</h4>
+            <p>When a student registers in the College, it is understood that he/she is enrolling for the entire semester.</p>
+            <div style="text-align: right; margin-top: 10px; font-style: italic; font-size: 0.8em;">
+                Generated: <span id="date"></span>
+            </div>
+        </div>
+
+        <div class="btn-back-container">
+            <a th:href="@{/index}" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("date").innerText = new Date().toLocaleString();
+    </script>
+</body>
+</html>

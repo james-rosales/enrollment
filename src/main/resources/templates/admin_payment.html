@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin - Cashier Terminal</title>
+    <link rel="stylesheet" type="text/css" href="/css/style.css"> 
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- BASE THEME --- */
+        :root {
+            --primary-color: #a81c1c;
+            --secondary-color: #2c3e50;
+            --background-color: #f4f6f9;
+            --card-color: #ffffff;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--background-color); margin: 0; padding: 0; color: var(--text-color); line-height: 1.6; }
+        
+        /* Navbar */
+        .navbar { 
+            background-color: #800000; 
+            color: white; 
+            padding: 15px 30px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+        .brand-wrapper { display: flex; align-items: center; gap: 15px; }
+        
+        .system-logo { 
+            height: 50px; 
+            width: auto; 
+            background: white; 
+            border-radius: 50%; 
+            padding: 2px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .navbar-brand h1 { margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; }
+        .navbar-brand span { font-size: 0.8rem; opacity: 0.9; color: #ffcccc; letter-spacing: 0.5px; }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background-color: var(--card-color); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; overflow: hidden; border: 1px solid var(--border-color); }
+        .card-header { background-color: #fff; border-bottom: 1px solid var(--border-color); padding: 15px 20px; display: flex; align-items: center; gap: 10px; }
+        .card-header h3 { margin: 0; color: var(--primary-color); font-size: 1.1rem; text-transform: uppercase; }
+        .card-body { padding: 20px; }
+        
+        .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .profile-item label { display: block; font-size: 0.75rem; text-transform: uppercase; color: #777; font-weight: bold; }
+        .profile-item span { font-size: 1.1rem; font-weight: 600; color: var(--secondary-color); }
+        
+        .modern-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .modern-table th { background-color: #f8f9fa; color: var(--secondary-color); padding: 10px; text-align: left; border-bottom: 2px solid var(--border-color); }
+        .modern-table td { padding: 10px; border-bottom: 1px solid #eee; }
+        
+        .fee-list { list-style: none; padding: 0; margin: 0; font-size: 0.95rem; }
+        .fee-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #eee; }
+        .fee-item.main { font-weight: bold; background-color: #fafafa; padding: 8px; margin-top: 5px; }
+        .fee-item.deduction { color: #c0392b; font-weight: bold; background-color: #fff5f5; padding: 8px; }
+        .fee-item.total { border-top: 2px solid #333; margin-top: 10px; padding: 15px 0; font-size: 1.2rem; font-weight: 800; color: var(--primary-color); }
+
+        .admin-search-bar { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; gap: 10px; margin-bottom: 25px; border-left: 5px solid var(--primary-color); }
+        .search-input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
+        .btn-search { background-color: #800000; color: white; padding: 10px 25px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        
+        .alert { padding: 15px; margin-bottom: 20px; border-radius: 4px; border: 1px solid transparent; }
+        .alert-error { background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+        .alert-success { background-color: #d4edda; color: #155724; border-color: #c3e6cb; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="brand-wrapper">
+            <img src="/images/emblem.png" alt="EAC Emblem" class="system-logo">
+            <div class="navbar-brand">
+                <h1>EAC Advising</h1>
+                <span>Assessment & Collection Module</span>
+            </div>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <a href="/admin/dashboard" style="color:white; text-decoration:none; font-size:0.9rem;">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/admin/walkin-payment" style="color:white; text-decoration:none; font-size:0.9rem;">
+                <i class="fas fa-cash-register"></i> Process Payment
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div class="admin-search-bar">
+            <form action="/admin/cashier" method="GET" style="display:flex; width:100%; gap:10px;">
+                <input type="text" name="searchQuery" class="search-input" placeholder="Enter Student Name or ID " required>
+                <button type="submit" class="btn-search"><i class="fas fa-search"></i> Search Student</button>
+            </form>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i> 
+            <strong th:text="${errorMessage}"></strong>
+        </div>
+        
+        <div th:if="${successMessage}" class="alert alert-success" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong th:text="${successMessage}">Payment Successful!</strong>
+                <span th:if="${transactionId}"> | Ref: <span th:text="${transactionId}"></span></span>
+            </div>
+            <a th:if="${transactionId}" th:href="@{/print-receipt/{id}(id=${transactionId})}" target="_blank" style="background-color: #155724; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; gap: 5px;">
+               <i class="fas fa-print"></i> Print Receipt
+            </a>
+        </div>
+
+        <div th:if="${student != null}">
+            
+            <div th:if="${successMessage}" class="alert alert-success" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong th:text="${successMessage}">Payment Successful!</strong>
+                    <span th:if="${transactionId}"> | Ref: <span th:text="${transactionId}"></span></span>
+                </div>
+                <a th:if="${transactionId}" th:href="@{/print-receipt/{id}(id=${transactionId})}" target="_blank" style="background-color: #155724; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; gap: 5px;">
+                   <i class="fas fa-print"></i> Print Receipt
+                </a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i> 
+                <strong th:text="${errorMessage}"></strong>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-graduate"></i>
+                    <h3>Student Profile</h3>
+                </div>
+                <div class="card-body">
+                    <div class="profile-grid">
+                        <div class="profile-item">
+                            <label>Name</label>
+                            <span th:text="${student.lastName + ', ' + student.firstName}">SINGUIT, JAYPEE</span>
+                        </div>
+                        <div class="profile-item">
+                            <label>Student ID</label>
+                            <span th:text="${student.studentNumber}">22-2-01775</span>
+                        </div>
+                        <div class="profile-item">
+                            <label>Program</label>
+                            <span th:text="${student.program1}">BSIT</span>
+                        </div>
+                        <div class="profile-item">
+                            <label>Status</label>
+                            <span th:text="${student.applicantStatus}" th:style="${student.applicantStatus == 'ENROLLED' ? 'color:green' : 'color:orange'}">ENROLLED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="enlistment-section" style="border-top: 5px solid #800000;">
+                <div class="card-header">
+                    <i class="fas fa-book"></i>
+                    <h3>Subject Enlistment Management</h3>
+                </div>
+                <div class="card-body">
+                    <form th:if="${!isReadOnly}" th:action="@{/admin/enlist-subject#enlistment-section}" method="POST" style="display:flex; gap:10px; margin-bottom:20px;">
+                        <input type="hidden" name="studentId" th:value="${student.id}">
+                        
+                        <input type="text" list="course-suggestions" id="courseInput" name="courseSelectionDisplay" 
+                               placeholder="Type to search courses..." class="search-input" style="flex:1;" required>
+                        <input type="hidden" id="selectedCourseId" name="courseId">
+                        
+                        <datalist id="course-suggestions">
+                            <option th:each="c : ${allCourses}" th:value="${c.course_code + ' - ' + c.course_title + ' (' + c.credit_units + ' units)'}" th:attr="data-id=${c.course_id}"></option>
+                        </datalist>
+                        
+                        <button type="submit" class="btn-search" style="background-color: #27ae60;">Add Subject</button>
+                    </form>
+
+                    <form th:if="${!isReadOnly}" id="bulkDeleteForm" th:action="@{/admin/remove-subjects-bulk#enlistment-section}" method="POST" onsubmit="return confirmBulkDelete()">
+                        <input type="hidden" name="studentNumber" th:value="${student.studentNumber}">
+                        <div style="margin-bottom: 10px;">
+                            <button type="submit" class="btn-search" style="background-color: #c0392b; padding: 5px 15px; font-size: 0.8rem;">
+                                <i class="fas fa-trash-alt"></i> Remove Selected
+                            </button>
+                        </div>
+
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th th:if="${!isReadOnly}" style="width: 40px;"><input type="checkbox" id="checkAll" onclick="toggleAll(this)"></th>
+                                    <th>Code</th>
+                                    <th>Description</th>
+                                    <th style="text-align:center;">Units</th>
+                                    <th th:if="${!isReadOnly}">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="subject : ${enlistedSubjects}">
+                                    <td th:if="${!isReadOnly}"><input type="checkbox" name="enlistmentIds" th:value="${subject.enlistment_id}" class="subject-checkbox"></td>
+                                    <td th:text="${subject.course_code}" style="font-weight:bold;"></td>
+                                    <td th:text="${subject.course_title}"></td>
+                                    <td th:text="${subject.credit_units}" style="text-align:center;"></td>
+                                    <td th:if="${!isReadOnly}">
+                                        <a th:href="@{'/admin/remove-subject-single?enlistmentId=' + ${subject.enlistment_id} + '&studentNumber=' + ${student.studentNumber} + '#enlistment-section'}" 
+                                           onclick="return confirm('Are you sure you want to remove this subject?')"
+                                           style="color:red; text-decoration:none; font-size: 0.9rem;">
+                                           <i class="fas fa-times-circle"></i> Remove
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </form>
+                    <div th:if="${isReadOnly and (enlistedSubjects == null or enlistedSubjects.isEmpty())}" style="text-align:center; padding: 20px; color:#777;">
+                        <p>No subjects enlisted for this student.</p>
+                    </div>
+                    <div th:if="${isReadOnly and (enlistedSubjects != null and !enlistedSubjects.isEmpty())}">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Description</th>
+                                    <th style="text-align:center;">Units</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="subject : ${enlistedSubjects}">
+                                    <td th:text="${subject.course_code}" style="font-weight:bold;"></td>
+                                    <td th:text="${subject.course_title}"></td>
+                                    <td th:text="${subject.credit_units}" style="text-align:center;"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid #2c3e50;">
+                <div class="card-header">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <h3>Current Assessment</h3>
+                </div>
+                <div class="card-body">
+                    <div class="fee-list">
+                        <div class="fee-item main">
+                            <span>Tuition Fee (<span th:text="${totalUnits}">0</span> Units)</span> 
+                            <span th:text="${#numbers.formatDecimal(tuitionTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </div>
+                        <div class="fee-item main"><span>Miscellaneous</span> <span>7,431.00</span></div>
+                        <div class="fee-item main"><span>Athletics</span> <span>603.00</span></div>
+                        <div class="fee-item main"><span>Audio Visual Fee</span> <span>871.00</span></div>
+                        <div class="fee-item main"><span>Medical/Dental</span> <span>967.00</span></div>
+                        <div class="fee-item main"><span>Registration Fee</span> <span>842.00</span></div>
+                        <div class="fee-item main"><span>Energy Charge</span> <span>648.00</span></div>
+                        <div class="fee-item main"><span>Other Fees</span> <span>18,562.00</span></div>
+                        <div class="fee-item main"><span>Computer Hands On</span> <span>13,930.00</span></div>
+                        <div class="fee-item main"><span>Developmental Fees</span> <span>4,632.00</span></div>
+                        <div class="fee-item main" style="background-color: #e8f5e9; margin-top: 15px;">
+                            <span>TOTAL ASSESSMENT</span>
+                            <span th:text="'₱  ' + ${#numbers.formatDecimal(totalAssessment, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </div>
+                        <div class="fee-item deduction">
+                            <span> Payments</span>
+                            <span th:text="'₱  ' + ${#numbers.formatDecimal(totalOnlinePayments, 1, 'COMMA', 2, 'POINT')}"> 0.00</span>
+                        </div>
+                        <div class="fee-item total">
+                            <span>TOTAL BALANCE FEES</span>
+                            <span th:text="'₱ ' + ${#numbers.formatDecimal(outstandingBalance, 1, 'COMMA', 2, 'POINT')}">₱ 0.00</span>
+                        </div>
+                        <div class="card" style="margin-top: 20px; border: 1px solid #ddd; border-radius: 8px;">
+    <div class="card-header" style="background-color: #f8f9fa; padding: 10px 15px; border-bottom: 2px solid #800000;">
+        <h3 style="margin: 0; color: #800000; font-size: 1rem;"><i class="fas fa-money-check-alt"></i> PAYMENT DETAILS</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f4f4f4; border-bottom: 1px solid #ddd;">
+                    <th style="padding: 12px; text-align: left; border-right: 1px solid #ddd;">Installment</th>
+                    <th style="padding: 12px; text-align: left; border-right: 1px solid #ddd;">Due Date</th>
+                    <th style="padding: 12px; text-align: right; border-right: 1px solid #ddd;">Amount Due</th>
+                    <th style="padding: 12px; text-align: center;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px; border-right: 1px solid #ddd;">Downpayment</td>
+                    <td style="padding: 12px; border-right: 1px solid #ddd;">Upon Enrollment</td>
+                    <td style="padding: 12px; text-align: right; border-right: 1px solid #ddd; font-weight: bold;" 
+                        th:text="${#numbers.formatDecimal(downpaymentAmount, 1, 'COMMA', 2, 'POINT')}">3,000.00</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <span th:text="${downpaymentStatus}" 
+                              th:style="${downpaymentStatus == 'PAID' ? 'color: green; font-weight: bold;' : 'color: red; font-weight: bold;'}">
+                        </span>
+                    </td>
+                </tr>
+                
+                <tr th:each="inst : ${installments}" style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px; border-right: 1px solid #ddd;" th:text="${inst.label}">1st Installment</td>
+                    <td style="padding: 12px; border-right: 1px solid #ddd;" th:text="${inst.dueDate}">Aug. 30, 2026</td>
+                    <td style="padding: 12px; text-align: right; border-right: 1px solid #ddd; font-weight: bold;" 
+                        th:text="${#numbers.formatDecimal(inst.amount, 1, 'COMMA', 2, 'POINT')}">6,082.63</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <span th:text="${inst.status}" 
+                              th:style="${inst.status == 'PAID' ? 'color: green; font-weight: bold;' : 'color: red; font-weight: bold;'}">
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+                    </div>
+                </div>
+            </div>
+
+    <script>
+        // Store all courses data in a JavaScript variable for lookup
+        const allCoursesData = /*[[${allCourses}]]*/ []; 
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const courseInput = document.getElementById('courseInput');
+            const selectedCourseId = document.getElementById('selectedCourseId');
+            const courseDatalist = document.getElementById('course-suggestions');
+
+            courseInput.addEventListener('input', function() {
+                const inputValue = courseInput.value;
+                selectedCourseId.value = ''; // Clear hidden ID by default
+
+                // Iterate over datalist options to find a match
+                for (let i = 0; i < courseDatalist.options.length; i++) {
+                    const option = courseDatalist.options[i];
+                    if (option.value === inputValue) {
+                        selectedCourseId.value = option.dataset.id;
+                        break;
+                    }
+                }
+            });
+
+            // Optional: Clear input if no valid selection on blur
+            courseInput.addEventListener('blur', function() {
+                if (selectedCourseId.value === '') {
+                    // Optionally clear the text input if it doesn't match a valid option
+                    // courseInput.value = ''; 
+                    // Or provide a user message
+                }
+            });
+        });
+
+        function toggleAll(source) {
+            const checkboxes = document.getElementsByClassName('subject-checkbox');
+            for (let i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = source.checked;
+            }
+        }
+        function confirmBulkDelete() {
+            const checkedCount = document.querySelectorAll('.subject-checkbox:checked').length;
+            if (checkedCount === 0) {
+                alert("Please select at least one subject to remove.");
+                return false;
+            }
+            return confirm("Are you sure you want to remove the " + checkedCount + " selected subject(s)?");
+        }
+    </script>
+        </div> 
+        
+        <div th:if="${student == null and errorMessage == null}" style="text-align:center; padding: 60px; color:#aaa;">
+            <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 20px;"></i>
+            <h2>Student Ledger Lookup</h2>
+            <p>Enter a Student ID above to view account status and process payments.</p>
+        </div>
+    </div>
+</body>
+</html>

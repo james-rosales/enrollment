@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EAC Online Enrollment Portal</title>
+    
+    <link rel="stylesheet" th:href="@{/css/index.css}" />
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/form.css}">
+    
+    <style>
+        /* Optional inline fix to make sure logo and text align perfectly */
+        .logo-text {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Space between logo and text */
+        }
+        .header-logo {
+            height: 60px; /* Adjust size as needed */
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-text">
+             <img th:src="@{/images/emblem.png}" alt="EAC Logo" class="header-logo">
+             <span>EAC Enrollment Portal</span>
+        </div>
+        
+        <nav class="nav-links">
+            <a th:href="@{/status}" sec:authorize="isAuthenticated()">
+              Check Application Status
+            </a>
+            
+            <a th:href="@{/account_status(studentNumber='22-1-00988')}" sec:authorize="isAuthenticated()">
+   My Account (Ledger)
+</a>
+            <a th:href="@{/login}" sec:authorize="!isAuthenticated()">Login</a>
+            <a th:href="@{/logout}" sec:authorize="isAuthenticated()">Logout</a>
+        </nav>
+    </header>
+
+    <section class="hero-section">
+        <h1>Welcome Future Generals!</h1>
+        <p>
+            Start your Online Enrollment for the Academic Year 
+            <span th:text="${academicYear}">2024-2025</span>.
+            The process is fast, easy, and secure for all First-Year, Transferees, and Continuing Students.
+        </p>
+        
+    </section>
+
+    <section class="features-section">
+        <h2>Three Easy Steps to Enroll</h2>
+        <div class="feature-card">
+            <div class="icon">📄</div>
+            <h3>1. Fill-out Form</h3>
+            <p>Provide all necessary personal and academic information through the online form.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">📎</div>
+            <h3>2. Upload Requirements</h3>
+            <p>Upload required documents (such as TOR or Form 138) for validation by the registrar's office.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">✅</div>
+            <h3>3. Payment & Confirmation</h3>
+            <p>Pay the downpayment online or through partner banks to complete your registration.</p>
+        </div>
+    </section>
+
+</body>
+</html>

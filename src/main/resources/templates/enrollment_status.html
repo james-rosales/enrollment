@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Application Status</title>
+    <link rel="stylesheet" th:href="@{/css/form.css}" />
+</head>
+<body>
+    <div class="container" style="max-width: 800px; margin-top: 50px;">
+        
+        <header>
+             <a href="/" class="header-link"> 
+                <div class="logo">
+                    <img th:src="@{/images/emblem.png}" alt="Logo">
+                    <div class="logo-text">EMILIO AGUINALDO COLLEGE</div>
+                </div>
+            </a>
+            <h1>Track Application</h1>
+        </header>
+
+        <div class="form-section" style="text-align: center;">
+            <h2>Check Status</h2>
+            <p>Please enter your reference number (e.g., EAC-XXXX-XXXX)</p>
+            
+            <form th:action="@{/status}" method="get">
+                <input type="text" name="searchRef" placeholder="Reference Number" style="padding: 10px; width: 300px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <button type="submit" class="btn next-btn" style="padding: 10px 20px;">Search</button>
+            </form>
+
+            <br><hr><br>
+
+            <div th:if="${student != null}" style="background: #e9ecef; padding: 20px; border-radius: 8px;">
+                <h3 style="color: #333;">Application Found</h3>
+                
+                
+
+[Image of database record card]
+
+                <p><strong>Name:</strong> <span th:text="${student.firstName} + ' ' + ${student.lastName}">Name</span></p>
+                <p><strong>Reference No:</strong> <span th:text="${student.studentNumber}">Ref</span></p>
+                
+                <p><strong>Current Status:</strong> 
+                    <span th:text="${student.applicantStatus}" 
+                          th:style="${student.applicantStatus == 'ENROLLED' ? 'color: green; font-weight: bold; font-size: 1.2em;' : 'color: #d90429; font-weight: bold; font-size: 1.2em;'}">
+                          STATUS
+                    </span>
+                </p>
+                
+                <div th:if="${student.applicantStatus == 'PENDING'}" style="margin-top: 20px;">
+                    <p><em>Your application is under review. Please settle your downpayment to finalize enrollment.</em></p>
+                    
+                    <a th:href="@{/payment(ref=${student.referenceNumber})}" class="btn next-btn" style="background-color: #28a745; text-decoration: none; display: inline-block; margin-top: 10px;">
+                        Pay Downpayment Now
+                    </a>
+                </div>
+
+                <div th:if="${student.applicantStatus == 'ENROLLED'}" style="margin-top: 20px; color: green; font-weight: 500;">
+                    <p>✓ You are officially enrolled! Check your email for your schedule.</p>
+                </div>
+            </div>
+
+            <div th:if="${error != null}" style="color: red; padding: 20px;">
+                <h3 th:text="${error}">Error Message</h3>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a th:href="@{/index}" class="btn cancel-btn">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

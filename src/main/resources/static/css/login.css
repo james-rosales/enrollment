@@ -1,0 +1,107 @@
+/* Inherits body font from existing global styles */
+body {
+    background-color: #f5f5f5; /* Matches your form background */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.login-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    border-top: 5px solid #A00000; /* Your Project's Deep Red Brand Color */
+}
+
+.login-logo {
+    height: 80px;
+    margin-bottom: 10px;
+}
+
+.login-header h2 {
+    color: #A00000;
+    margin: 10px 0 5px;
+}
+
+.login-header p {
+    color: #666;
+    margin-bottom: 30px;
+    font-size: 0.9em;
+}
+
+.alert {
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.alert-error {
+    background-color: #fde8e8;
+    color: #c81e1e;
+    border: 1px solid #fecaca;
+}
+
+.alert-success {
+    background-color: #def7ec;
+    color: #03543f;
+    border: 1px solid #bcf0da;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #333;
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Ensures padding doesn't break width */
+    font-size: 1em;
+}
+
+.form-group input:focus {
+    border-color: #A00000;
+    outline: none;
+}
+
+/* Reusing your .btn and .next-btn styles logic but customized for login width */
+.login-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1em;
+    margin-top: 10px;
+}
+
+.login-footer {
+    margin-top: 20px;
+    font-size: 0.9em;
+    color: #666;
+    line-height: 1.6;
+}
+
+.login-footer a {
+    color: #A00000;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}
